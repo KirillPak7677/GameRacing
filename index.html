@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Гонка</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<canvas id="raindrops"></canvas>
+
+<!-- Загрузка -->
+<div id="loading" class="screen center">
+  <div class="loadbox"><div class="logo-text">ГОНКА</div><div class="bar"><div id="loadbar"></div></div><div id="loadtext">Загрузка…</div></div>
+</div>
+
+<!-- Главное меню -->
+<div id="menu" class="screen">
+  <div class="menu-left">
+    <div id="logo" class="logo-text big">ГОНКА</div>
+    <div class="subtitle">аркадные заезды против ботов</div>
+    <button class="btn primary" data-go="tracks">Играть</button>
+    <button class="btn" data-go="garage">Гараж</button>
+    <button class="btn" data-go="settings">Настройки</button>
+  </div>
+  <div class="money-tag"><span class="ico" data-icon="money"></span><span class="money"></span></div>
+  <div class="menu-car"><div class="menu-car-name"></div></div>
+</div>
+
+<!-- Настройки -->
+<div id="settings" class="screen center">
+  <div class="panel narrow">
+    <h2>Настройки</h2>
+    <label class="row">Качество графики
+      <select id="set-quality"><option value="low">Низкое</option><option value="medium">Среднее</option><option value="high">Высокое</option></select>
+    </label>
+    <label class="row">Звук <input type="range" id="set-sound" min="0" max="1" step="0.05"></label>
+    <label class="row">Музыка <input type="range" id="set-music" min="0" max="1" step="0.05"></label>
+    <label class="row">Камера по умолчанию
+      <select id="set-camera"><option value="first">От первого лица</option><option value="close">Близкая</option><option value="third">От третьего лица</option></select>
+    </label>
+    <div class="hint">Управление: W — газ, S — тормоз/назад, A/D — повороты, Left Shift — нитро, Пробел — ручник для дрифта, C — камера, Esc — пауза.</div>
+    <div class="hint credits"><b>Авторы моделей машин</b> (лицензия CC BY 4.0, creativecommons.org/licenses/by/4.0; модели изменены: уменьшены, убраны номера и эмблемы, перекрашиваются в игре):<ul><li>Kestrel R: «Milano &#x27;95», автор Daniel Zhabotinsky, sketchfab.com/3d-models/122a22d210234596ad23623588d0d166</li><li>Orbis R: «Ace &#x27;11», автор Daniel Zhabotinsky, sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd</li><li>Tundra STX: «Asti Stradale &#x27;89», автор Daniel Zhabotinsky, sketchfab.com/3d-models/97b15b067111443ebe05840137b49c65</li><li>Zephyr 37: «Generic Coupe &quot;Azura&quot;», автор mk2design, sketchfab.com/3d-models/2e1a3699de7e4f688d328dc005ef1aac</li><li>Raptor GT: «JDM Sport &#x27;99», автор Daniel Zhabotinsky, sketchfab.com/3d-models/6dd4ae19c454414d9eed2bc524515d78</li><li>Vandal C4: «Phoenix 455 &#x27;71», автор Daniel Zhabotinsky, sketchfab.com/3d-models/955edc733c6d44fabc0ad7c246a15896</li><li>Stinger Z8: «NFR &#x27;90», автор Daniel Zhabotinsky, sketchfab.com/3d-models/776078e51fbe4ec9addbe45ba13e1aad</li><li>Falke RS: «Generic Sport Coupé Car», автор Márcio Meireles, sketchfab.com/3d-models/820a13c4831c41959ce75e6c2014e882</li><li>Ronin GT-X: «ZX-R», автор Render Blue, sketchfab.com/3d-models/8367a42e1e064740bcd4d17b37149e55</li><li>Corsa P8: «Generic Supercar &quot;Cheetah&quot;», автор mk2design, sketchfab.com/3d-models/f5420af7b30c4e8c874be33cc58724f2</li><li>Toro SV: «Tokii Abyss GT.7 V12», автор Nyx421, sketchfab.com/3d-models/c399568541104e0e903cf138b1e24908</li><li>Fulmine 76: «Fictional supercar - V12 Goblin», автор ollitei, sketchfab.com/3d-models/0a20e49ad5774d778567cb5c3f345786</li><li>Atlas Hyper: «S15 Hypercar», автор Dev365TH, sketchfab.com/3d-models/77f770807f544f9ab3d9bb241e16b15e</li><li>Aurora X: «CFS-6», автор Zandora_Design, sketchfab.com/3d-models/98a05571096f4abb875fb116ace9cd96</li><li>Nova Concept: «Car Concept», автор Eric Chadwick / Darmstadt Graphics Group, github.com/KhronosGroup/glTF-Sample-Assets</li></ul>Текстуры и небо — Poly Haven, CC0.</div>
+    <div class="row-btns">
+      <button class="btn small danger" id="reset-progress">Сбросить прогресс</button>
+      <button class="btn primary" data-go="menu">Готово</button>
+    </div>
+  </div>
+</div>
+
+<!-- Гараж -->
+<div id="garage" class="screen">
+  <div class="topbar"><button class="btn small" data-go="menu">← Меню</button><h2>Гараж</h2><div class="money-tag inline"><span class="ico" data-icon="money"></span><span class="money"></span></div></div>
+  <div class="garage-list" id="car-list"></div>
+  <div class="garage-info">
+    <div class="car-title"><span id="g-name"></span> <small id="g-class"></small></div>
+    <div id="g-action"></div>
+    <div class="section-title">Характеристики и прокачка</div>
+    <div id="g-stats"></div>
+    <div class="section-title">Покраска <small id="paint-price"></small></div>
+    <div id="g-paints" class="paints"></div>
+    <div class="section-title">Номер <small id="plate-price"></small></div>
+    <div id="g-plate"></div>
+  </div>
+</div>
+
+<!-- Выбор карты -->
+<div id="tracks" class="screen">
+  <div class="topbar"><button class="btn small" data-go="menu">← Меню</button><h2>Выбор карты</h2><div class="money-tag inline"><span class="ico" data-icon="money"></span><span class="money"></span></div></div>
+  <div class="track-grid" id="track-grid"></div>
+</div>
+
+<!-- Настройка заезда -->
+<div id="setup" class="screen center">
+  <div class="panel narrow">
+    <h2 id="setup-title"></h2>
+    <div class="hint" id="setup-info"></div>
+    <label class="row col">Боты: <b id="bots-val"></b><input type="range" id="bots" min="5" max="30" step="1"></label>
+    <label class="row col">Круги: <b id="laps-val"></b><input type="range" id="laps" min="1" max="10" step="1"></label>
+    <div class="hint" id="setup-est"></div>
+    <div class="row-btns"><button class="btn small" data-go="tracks">← Назад</button><button class="btn primary" id="start-race">Старт</button></div>
+  </div>
+</div>
+
+<!-- Гонка: интерфейс -->
+<div id="hud" class="screen hud">
+  <div class="hud-tl">
+    <div class="hud-place"><span id="h-place">1</span><small>/<span id="h-total">1</span></small></div>
+    <div class="hud-lap">Круг <span id="h-lap">1/1</span></div>
+    <div class="hud-time" id="h-time">0:00.0</div>
+    <div class="hud-lt" id="h-laptime"></div>
+    <div class="hud-best" id="h-best"></div>
+  </div>
+  <canvas id="minimap" width="200" height="200"></canvas>
+  <div class="hud-br">
+    <div class="hud-speed"><span id="h-speed">0</span><small>км/ч</small></div>
+    <div class="nitro"><div class="nitro-label"><span class="ico" data-icon="nitro">⚡</span> <span id="h-nitro-text">НИТРО</span></div><div class="nitro-bar"><div id="h-nitro"></div></div></div>
+  </div>
+  <div id="h-weather" class="toast"></div>
+  <div id="h-record" class="toast record"></div>
+  <div id="h-camera" class="toast small"></div>
+  <div id="h-count" class="countdown"></div>
+  <div id="h-wrong" class="wrong">Вы едете не туда!</div>
+  <div id="h-drift" class="driftpop"></div>
+  <div id="h-drift-total" class="drifttotal"></div>
+  <div class="hud-keys">Shift — нитро · Пробел — ручник (дрифт) · C — камера · Esc — пауза</div>
+</div>
+
+<!-- Пауза -->
+<div id="pause" class="screen center dim">
+  <div class="panel narrow">
+    <h2>Пауза</h2>
+    <button class="btn primary" id="p-resume">Продолжить</button>
+    <button class="btn" id="p-restart">Начать заново</button>
+    <button class="btn" id="p-menu">Выйти в меню</button>
+  </div>
+</div>
+
+<!-- Результаты -->
+<div id="results" class="screen center dim">
+  <div class="panel">
+    <h2>Результаты</h2>
+    <div class="res-head"><div id="r-place"></div><div id="r-money"></div></div>
+    <div class="res-table" id="r-table"></div>
+    <div class="row-btns"><button class="btn" id="r-menu">В меню</button><button class="btn primary" id="r-again">Ещё раз</button></div>
+  </div>
+</div>
+
+<div id="msg" class="msg"></div>
+
+<!-- Настройки игры (можно править в Блокноте) -->
+<script src="data/cars.js"></script>
+<script src="data/tracks.js"></script>
+<script src="data/assets.js"></script>
+<!-- Сама игра -->
+<script src="game.js"></script>
+</body>
+</html>
